@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")/.."
 
 scripts/setup-js-toolchain.sh
-command -v cargo-machete || cargo install --locked cargo-machete
+cargo install --locked --version 0.9.1 cargo-machete
 
 npm ci --prefix reconcile-js
 npm ci --prefix examples/website
