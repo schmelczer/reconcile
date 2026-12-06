@@ -1,9 +1,11 @@
+mod apply_diff;
 mod diff_error;
 mod edited_text;
 mod operation;
 mod utils;
 use std::fmt::Debug;
 
+pub use apply_diff::apply_diff;
 pub use diff_error::DiffError;
 pub use edited_text::EditedText;
 pub use operation::Operation;

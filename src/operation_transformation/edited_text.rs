@@ -4,7 +4,7 @@ use std::{cmp::Ordering, fmt::Debug};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    BuiltinTokenizer, CursorPosition, TextWithCursors, Token,
+    BuiltinTokenizer, CursorPosition, TextWithCursors, Token, apply_diff,
     operation_transformation::{
         DiffError, Operation,
         utils::{cook_operations::cook_operations, elongate_operations::elongate_operations},
@@ -501,6 +501,7 @@ where
     /// Reconstruct the edited text from a diff, then derive operations using
     /// the provided tokenizer. The tokenizer determines merge granularity,
     /// regardless of the character boundaries in the serialized diff.
+    /// Use [`apply_diff`] to reconstruct just the text with a byte limit.
     ///
     /// # Errors
     ///
@@ -512,41 +513,11 @@ where
         diff: Vec<NumberOrText>,
         tokenizer: &Tokenizer<T>,
     ) -> Result<EditedText<'a, T>, DiffError> {
-        let mut builder = StringBuilder::new(original_text);
-        let mut order = 0;
-        let text_length = original_text.chars().count();
-
-        for item in diff {
-            match item {
-                NumberOrText::Number(length) => {
-                    let count = usize::try_from(length.unsigned_abs()).map_err(|_| {
-                        DiffError::LengthOverflow {
-                            value: length.unsigned_abs(),
-                        }
-                    })?;
-                    let available = text_length - order;
-                    if count > available {
-                        return Err(DiffError::LengthExceedsOriginal {
-                            position: order,
-                            requested: count,
-                            available,
-                        });
-                    }
-
-                    if length >= 0 {
-                        builder.retain(count);
-                    } else {
-                        builder.delete(count);
-                    }
-                    order += count;
-                }
-                NumberOrText::Text(text) => builder.insert(&text),
-            }
-        }
-
+        let updated = apply_diff(original_text, &diff, usize::MAX)?;
+        drop(diff);
         Ok(Self::from_strings_with_tokenizer(
             original_text,
-            &builder.take().into(),
+            &updated.into(),
             tokenizer,
         ))
     }

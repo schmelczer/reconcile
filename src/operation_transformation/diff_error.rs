@@ -3,6 +3,13 @@ use thiserror::Error;
 /// Error type for invalid diff operations
 #[derive(Error, Debug, Clone, PartialEq)]
 pub enum DiffError {
+    /// The reconstructed text would exceed the configured UTF-8 byte limit.
+    #[error("Diff output exceeds the limit of {limit} bytes")]
+    OutputTooLarge {
+        /// Maximum number of output bytes allowed by the caller.
+        limit: usize,
+    },
+
     /// The diff references a range that exceeds the original text length
     #[error(
         "Invalid diff: attempting to access {requested} characters starting at position \

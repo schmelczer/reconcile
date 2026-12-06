@@ -220,7 +220,7 @@ mod tokenizer;
 mod types;
 mod utils;
 
-pub use operation_transformation::{DiffError, EditedText, reconcile};
+pub use operation_transformation::{DiffError, EditedText, apply_diff, reconcile};
 pub use tokenizer::{BuiltinTokenizer, Tokenizer, token::Token};
 pub use types::{
     cursor_position::CursorPosition, history::History, number_or_text::NumberOrText, side::Side,
